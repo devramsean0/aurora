@@ -126,4 +126,25 @@
       User = "routeboard";
     };
   };
+
+  # Deploy User
+  users.users.deployuser = {
+    isNormalUser = true;
+    isSystemUser = false;
+    group = "deployuser";
+  };
+  users.groups.deployuser = {};
+
+  security.polkit = {
+    enable = true;
+    extraConfig = ''
+      polkit.addRule(function(action, subject) {
+      if (action.id == "org.freedesktop.systemd1.manage-units" &&
+        action.lookup("unit") == "docker-sportsdayscoreboardv2.service" &&
+        action.lookup("verb") == "restart" &&
+        subject.user == "deployuser") {
+       return polkit.Result.YES;
+      }});
+    '';
+  };
 }
